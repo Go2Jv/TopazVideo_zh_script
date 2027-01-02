@@ -15,7 +15,8 @@ Topaz Video 1.8.0 UI 汉化（压缩 QML 块）
 """
 import json, re, sys, zlib, os
 
-APP = "/Applications/Topaz Video.app/Contents/MacOS/Topaz Video"
+APP = os.environ.get("TOPAZ_APP") or "/Applications/Topaz Video.app"
+BIN = os.path.join(APP, "Contents/MacOS/Topaz Video")
 TR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "topaz_ui_tr.json")))
 CACHE = os.path.expanduser("~/Library/Caches/Topaz Labs LLC/Topaz Video/qmlcache")
 
@@ -132,7 +133,7 @@ def greedy_fit(obj, reps, consumed):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "--dry-run"
-    data = open(APP, "rb").read()
+    data = open(BIN, "rb").read()
     blocks = find_blocks(data)
     print("blocks:", len(blocks))
     buf = bytearray(data)
@@ -166,8 +167,8 @@ def main():
         nchanged += 1
     print("blocks changed:", nchanged, "reps:", nrepl, "greedy:", n_greedy, "giveup:", nfail)
     if mode == "--apply":
-        open(APP, "wb").write(buf)
-        print("written", APP)
+        open(BIN, "wb").write(buf)
+        print("written", BIN)
         if os.path.isdir(CACHE):
             import shutil; shutil.rmtree(CACHE); print("cache cleared:", CACHE)
     else:

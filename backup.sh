@@ -4,10 +4,10 @@
 # 生成 ./backup_topaz_180/ : JSON 原版 + 原版二进制 + manifest.json + restore.sh
 set -euo pipefail
 
-APP="/Applications/Topaz Video.app"
+APP="${TOPAZ_APP:-/Applications/Topaz Video.app}"
 BK="$(cd "$(dirname "$0")" && pwd)/backup_topaz_180"
 
-if [ -d "$BK/Contents" ]; then
+if [ -f "$BK/manifest.json" ] && [ -f "$BK/Contents/MacOS/Topaz Video" ]; then
   echo "已存在备份: $BK  (跳过)"
   exit 0
 fi
@@ -49,7 +49,7 @@ cat > "$BK/restore.sh" <<'RESTORE'
 # 用法: bash restore.sh            # 还原 + 重签
 #       bash restore.sh --no-codesign
 set -euo pipefail
-APP="/Applications/Topaz Video.app"
+APP="${TOPAZ_APP:-/Applications/Topaz Video.app}"
 BK="$(cd "$(dirname "$0")" && pwd)"
 /usr/bin/python3 - "$APP" "$BK" "$BK/manifest.json" <<'PY'
 import json, os, shutil, sys

@@ -9,7 +9,8 @@ Topaz Video 1.8.0 UI 汉化 — 明文 QML 块 (等长替换)
 """
 import json, re, sys, os
 
-APP = "/Applications/Topaz Video.app/Contents/MacOS/Topaz Video"
+APP = os.environ.get("TOPAZ_APP") or "/Applications/Topaz Video.app"
+BIN = os.path.join(APP, "Contents/MacOS/Topaz Video")
 TR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "topaz_ui_tr.json")))
 SHORT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "topaz_ui_short.json")))
 
@@ -43,7 +44,7 @@ def fit_zh(zh, nbytes):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "--dry-run"
-    data = open(APP, "rb").read()
+    data = open(BIN, "rb").read()
     buf = bytearray(data)
     blocks = find_plain_blocks(data)
     print("plain blocks:", len(blocks))
@@ -77,7 +78,7 @@ def main():
             buf[j:j + L] = new
     print("replacements:", nrep, "skipped(didn't fit):", nskip)
     if mode == "--apply":
-        open(APP, "wb").write(buf)
+        open(BIN, "wb").write(buf)
         print("written")
         if os.path.isdir(CACHE):
             import shutil

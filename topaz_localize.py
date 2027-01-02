@@ -9,7 +9,7 @@ Topaz Video 1.8.0 界面文案中文化（仅 JSON 展示字段）
 """
 import json, os, sys, glob, shutil
 
-APP = "/Applications/Topaz Video.app"
+APP = os.environ.get("TOPAZ_APP") or "/Applications/Topaz Video.app"
 BK  = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backup_topaz_180")
 MAP_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "topaz_zh_CN_map.json")
 
@@ -108,7 +108,7 @@ def main():
             print("    %s | %r -> %r" % (field, old[:60], new[:60]))
         if mode == "--apply":
             open(f, "wb").write(newraw)
-    print(NULL := "\n--- %s: %d 文件, %d 处; 跳过 %d ---" % (mode, len(all_changes), sum(len(c) for _, c in all_changes), len(skipped_format)))
+    print("\n--- %s: %d 文件, %d 处; 跳过 %d ---" % (mode, len(all_changes), sum(len(c) for _, c in all_changes), len(skipped_format)))
     if mode == "--dry-run":
         print("dry-run 未写入. 用 --apply 应用")
 
